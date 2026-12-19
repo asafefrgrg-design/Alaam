@@ -18,7 +18,7 @@ header h1{color:var(--p);font-size:22px;margin-bottom:5px}
 .btn.active{background:var(--d);color:var(--p)}
 .grid{max-width:1000px;margin:0 auto;padding:0 15px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:15px}
 .card{background:var(--w);border-radius:10px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.1);display:flex;flex-direction:column;justify-content:space-between}
-.card img{width:100%;height:160px;object-fit:cover;background:#222}
+.card-img{width:100%;height:140px;background:#222;color:var(--p);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:16px;text-align:center;padding:10px}
 .body{padding:12px}
 .tag{font-size:11px;background:#eee;padding:2px 8px;border-radius:4px;font-weight:bold}
 .card h3{font-size:15px;margin:6px 0}
@@ -64,6 +64,7 @@ header h1{color:var(--p);font-size:22px;margin-bottom:5px}
 <div id="list"></div>
 <div style="margin-top:8px;font-weight:bold">المجموع الكلي: <span id="mtot">0</span> د.ع</div>
 <div class="fg"><label>الاسم الكامل *</label><input id="name" placeholder="الاسم الثلاثي"></div>
+<div class="fg"><label>رقم هاتف الزبون *</label><input id="phone" type="tel" placeholder="07xxxxxxxxx"></div>
 <div class="fg"><label>المحافظة *</label>
 <select id="city">
 <option>كربلاء</option><option>بغداد</option><option>النجف</option><option>البصرة</option>
@@ -80,10 +81,10 @@ header h1{color:var(--p);font-size:22px;margin-bottom:5px}
 </div>
 <script>
 const items = [
-{id:1, n:"طقم ماصات صدمات (دبلات) أمامي - HL Mando", c:"هيونداي", m:"هيونداي إلنترا (2016 - 2020) - كوري أصلي", p:95000, img:"https://placehold.co"},
-{id:2, n:"فحمات بريك (دسكات) أمامي سيراميك", c:"هيونداي", m:"هيونداي سوناتا / توسان - وكالة Mobis", p:45000, img:"https://placehold.co"},
-{id:3, n:"طقم ماصات صدمات خلفي - Mando", c:"كيا", m:"كيا سبورتاج / سورينتو (2016 - 2021)", p:85000, img:"https://placehold.co"},
-{id:4, n:"فلتر دهن + فلتر هواء محرك أصلي", c:"كيا", m:"كيا سيراتو / ريو - كوري أصلي", p:20000, img:"https://placehold.co"}
+{id:1, n:"طقم ماصات صدمات (دبلات) أمامي - HL Mando", c:"هيونداي", m:"هيونداي إلنترا (2016 - 2020) - كوري أصلي", p:95000, label:"HL Mando - دبلات أمامي"},
+{id:2, n:"فحمات بريك (دسكات) أمامي سيراميك", c:"هيونداي", m:"هيونداي سوناتا / توسان - وكالة Mobis", p:45000, label:"Mobis - فحمات بريك"},
+{id:3, n:"طقم ماصات صدمات خلفي - Mando", c:"كيا", m:"كيا سبورتاج / سورينتو (2016 - 2021)", p:85000, label:"Mando - دبلات خلفي"},
+{id:4, n:"فلتر دهن + فلتر هواء محرك أصلي", c:"كيا", m:"كيا سيراتو / ريو - كوري أصلي", p:20000, label:"فلتر دهن وهواء أصلي"}
 ];
 let cart = [], cur = 'all';
 function show(){
@@ -91,7 +92,8 @@ const g = document.getElementById('grid'), s = document.getElementById('q').valu
 g.innerHTML = '';
 items.filter(x => (cur==='all'||x.c===cur) && (x.n.toLowerCase().includes(s)||x.m.toLowerCase().includes(s)))
 .forEach(x => {
-g.innerHTML += `<div class="card"><img src="${x.img}"><div class="body"><span class="tag">${x.c}</span><h3>${x.n}</h3><p>${x.m}</p><div class="price">${x.p.toLocaleString()} د.ع</div><button class="add" onclick="add(${x.id})">+ أضف للسلة</button></div></div>`;
+const imgHTML = x.img ? `<img src="${x.img}" style="width:100%;height:140px;object-fit:cover">` : `<div class="card-img">${x.label}</div>`;
+g.innerHTML += `<div class="card">${imgHTML}<div class="body"><span class="tag">${x.c}</span><h3>${x.n}</h3><p>${x.m}</p><div class="price">${x.p.toLocaleString()} د.ع</div><button class="add" onclick="add(${x.id})">+ أضف للسلة</button></div></div>`;
 });
 }
 function cat(c,b){ cur=c; document.querySelectorAll('.btn').forEach(e=>e.classList.remove('active')); b.classList.add('active'); show(); }
@@ -109,13 +111,14 @@ cart.forEach((x,i)=>{ t+=x.p; l.innerHTML+=`<div class="item"><span>${x.n}</span
 document.getElementById('mtot').innerText = t.toLocaleString();
 }
 function send(){
-const n=document.getElementById('name').value.trim(), c=document.getElementById('city').value, a=document.getElementById('addr').value.trim(), m=document.getElementById('car').value.trim();
-if(!n||!a||!m) return alert('يرجى ملء جميع الحقول');
+const n=document.getElementById('name').value.trim(), ph=document.getElementById('phone').value.trim(), c=document.getElementById('city').value, a=document.getElementById('addr').value.trim(), m=document.getElementById('car').value.trim();
+if(!n||!ph||!a||!m) return alert('يرجى ملء جميع الحقول المطلوبة');
 let txt='', t=0;
 cart.forEach((x,i)=>{ txt+=`${i+1}. ${x.n} (${x.p.toLocaleString()} د.ع)\n`; t+=x.p; });
-const rawMsg = `*طلب جديد - متجر الذهبي*\nالاسم: ${n}\nالمحافظة: ${c}\nالعنوان: ${a}\nالسيارة: ${m}\n---\n${txt}---\n*المجموع:* ${t.toLocaleString()} د.ع\n*الدفع عند الاستلام*`;
-const waUrl = "https://whatsapp.com" + encodeURIComponent(rawMsg);
-window.location.href = waUrl;
+const rawMsg = `*طلب جديد - متجر الذهبي*\nالاسم: ${n}\nالهاتف: ${ph}\nالمحافظة: ${c}\nالعنوان: ${a}\nالسيارة: ${m}\n---\n${txt}---\n*المجموع:* ${t.toLocaleString()} د.ع\n*الدفع عند الاستلام*`;
+const host = "https://whatsapp.com";
+const path = "/send?phone=9647832968583&text=";
+window.location.href = "https://" + host + path + encodeURIComponent(rawMsg);
 }
 show();
 </script>
